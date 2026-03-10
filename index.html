@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chrono Racer: Belajar Tarikh Mandarin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Bangers&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --race-red: #e63946;
+            --race-yellow: #ffb703;
+            --race-dark: #1d3557;
+            --road-gray: #2b2d42;
+        }
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: #121212;
+            color: white;
+            overflow-x: hidden;
+        }
+        .race-font { font-family: 'Orbitron', sans-serif; }
+        .bangers { font-family: 'Bangers', cursive; }
+        
+        .card {
+            background: rgba(30, 30, 30, 0.9);
+            border: 3px solid var(--race-red);
+            border-radius: 15px;
+            box-shadow: 0 0 15px rgba(230, 57, 70, 0.3);
+        }
+        
+        .btn-race {
+            background: var(--race-red);
+            transition: all 0.2s;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border-bottom: 4px solid #9b1d20;
+        }
+        .btn-race:active {
+            transform: translateY(2px);
+            border-bottom-width: 0;
+        }
+        
+        .checker-bg {
+            background-image: 
+                linear-gradient(45deg, #1a1a1a 25%, transparent 25%), 
+                linear-gradient(-45deg, #1a1a1a 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #1a1a1a 75%), 
+                linear-gradient(-45deg, transparent 75%, #1a1a1a 75%);
+            background-size: 40px 40px;
+            background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
+        }
+
+        .tab-active {
+            background: var(--race-yellow) !important;
+            color: black !important;
+            border-bottom: 4px solid #fb8500 !important;
+        }
+
+        .formula-box {
+            background: var(--road-gray);
+            border-left: 5px solid var(--race-yellow);
+        }
+
+        /* Dash style for structure */
+        .structure-arrow {
+            color: var(--race-yellow);
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+<body class="checker-bg min-h-screen">
+
+<div id="app" class="max-w-md mx-auto min-h-screen flex flex-col p-4">
+    
+    <!-- Language Switcher & Header -->
+    <header class="flex justify-between items-center mb-4">
+        <h1 class="bangers text-3xl text-yellow-400 tracking-wider italic">CHRONO RACER</h1>
+        <button onclick="toggleLang()" class="bg-gray-800 text-xs px-3 py-1 rounded border border-gray-600">
+            <span id="langBtnText">EN | BM</span>
+        </button>
+    </header>
+
+    <!-- 1. SETUP PAGE (Avatar & Name) -->
+    <div id="page-setup" class="flex-grow flex flex-col justify-center items-center">
+        <div class="card p-6 w-full text-center">
+            <h2 class="race-font text-xl mb-4 text-red-500" data-key="welcome">SELAMAT DATANG, RACER!</h2>
+            
+            <div class="mb-6">
+                <p class="mb-2 text-sm" data-key="chooseAvatar">Pilih Avatar:</p>
+                <div class="grid grid-cols-4 gap-2" id="avatarList"></div>
+            </div>
+
+            <input type="text" id="userName" placeholder="Nama Anda / Your Name" class="w-full p-2 rounded bg-black border border-gray-600 mb-4 outline-none focus:border-yellow-400">
+            
+            <div class="flex gap-2">
+                <button onclick="startApp(true)" class="btn-race flex-1 py-3 text-sm" data-key="start">MULA</button>
+                <button onclick="startApp(false)" class="bg-gray-700 flex-1 py-3 rounded uppercase font-bold text-sm" data-key="skip">LANGKAU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP INTERFACE -->
+    <div id="main-interface" class="hidden flex-grow flex flex-col">
+        <!-- User Profile -->
+        <div class="flex items-center gap-3 mb-4 bg-black/60 p-2 rounded-xl border border-gray-700">
+            <div id="userAvatarDisplay" class="text-3xl bg-gray-800 p-1 rounded-lg">🏎️</div>
+            <div class="flex-grow">
+                <p id="displayName" class="font-bold text-yellow-400 text-sm">Racer One</p>
+                <div class="h-2 bg-gray-700 w-full rounded-full mt-1 overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-red-500 w-0 transition-all duration-700"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex gap-1 mb-4">
+            <button onclick="switchTab('learn')" id="tab-learn" class="flex-1 py-2 text-[10px] font-bold race-font bg-gray-800 rounded-t-lg border-b-4 border-transparent" data-key="tabLearn">BELAJAR</button>
+            <button onclick="switchTab('review')" id="tab-review" class="flex-1 py-2 text-[10px] font-bold race-font bg-gray-800 rounded-t-lg border-b-4 border-transparent" data-key="tabReview">ULANGKAJI</button>
+            <button onclick="switchTab('game')" id="tab-game" class="flex-1 py-2 text-[10px] font-bold race-font bg-gray-800 rounded-t-lg border-b-4 border-transparent" data-key="tabGame">PERMAINAN</button>
+        </nav>
+
+        <!-- Tab Content: Learning -->
+        <div id="content-learn" class="tab-content flex-grow overflow-y-auto pr-1">
+            <!-- Basic Vocab -->
+            <div class="grid grid-cols-3 gap-2 mb-4">
+                <div onclick="speak('年')" class="card p-2 text-center cursor-pointer hover:scale-105 transition-transform">
+                    <div class="text-2xl font-bold text-yellow-400">年</div>
+                    <div class="text-[10px] opacity-70">nián</div>
+                    <div class="text-[10px] font-bold uppercase mt-1" data-key="yearDesc">Tahun</div>
+                </div>
+                <div onclick="speak('月')" class="card p-2 text-center cursor-pointer hover:scale-105 transition-transform">
+                    <div class="text-2xl font-bold text-yellow-400">月</div>
+                    <div class="text-[10px] opacity-70">yuè</div>
+                    <div class="text-[10px] font-bold uppercase mt-1" data-key="monthDesc">Bulan</div>
+                </div>
+                <div onclick="speak('日')" class="card p-2 text-center cursor-pointer hover:scale-105 transition-transform">
+                    <div class="text-2xl font-bold text-yellow-400">日</div>
+                    <div class="text-[10px] opacity-70">rì</div>
+                    <div class="text-[10px] font-bold uppercase mt-1" data-key="dayDesc">Hari</div>
+                </div>
+            </div>
+
+            <!-- Structure Visualizer -->
+            <div class="card p-4 mb-4 border-yellow-500 border-2">
+                <h3 class="race-font text-xs text-yellow-400 mb-3 text-center underline" data-key="structureTitle">SUSUNAN TARIKH MANDARIN</h3>
+                
+                <div class="flex justify-between items-center text-center px-2">
+                    <div class="bg-red-600 rounded p-1 w-16">
+                        <div class="text-lg font-bold">年</div>
+                        <div class="text-[9px]" data-key="big">BESAR</div>
+                    </div>
+                    <div class="structure-arrow">➔</div>
+                    <div class="bg-red-700 rounded p-1 w-16">
+                        <div class="text-lg font-bold">月</div>
+                        <div class="text-[9px]" data-key="medium">SEDERHANA</div>
+                    </div>
+                    <div class="structure-arrow">➔</div>
+                    <div class="bg-red-800 rounded p-1 w-16">
+                        <div class="text-lg font-bold">日</div>
+                        <div class="text-[9px]" data-key="small">KECIL</div>
+                    </div>
+                </div>
+
+                <div class="mt-4 formula-box p-3 rounded text-sm italic">
+                   <p class="text-yellow-400 font-bold mb-1" data-key="formulaLabel">Rumus:</p>
+                   <p class="text-white text-xs">TAHUN (Year) + BULAN (Month) + HARI (Day)</p>
+                </div>
+            </div>
+
+            <!-- Real Example -->
+            <div class="card p-4 relative overflow-hidden">
+                <div class="absolute right-[-10px] bottom-[-10px] opacity-10 text-6xl">🗓️</div>
+                <h4 class="text-xs font-bold mb-2 text-red-400" data-key="exampleTitle">CONTOH / EXAMPLE:</h4>
+                <div class="space-y-3">
+                    <div class="bg-black/40 p-2 rounded">
+                        <p class="text-[10px] text-gray-400 mb-1" data-key="todayIs">Tarikh Hari Ini / Today:</p>
+                        <p class="text-lg font-bold text-white tracking-widest" id="example-real">2026年 3月 10日</p>
+                        <p class="text-[10px] text-blue-300 italic">2026 nián sān yuè shí rì</p>
+                    </div>
+                </div>
+                <button onclick="speakToday()" class="btn-race w-full mt-3 py-2 text-xs rounded-lg">🔊 DENGAR SEBUTAN / LISTEN</button>
+            </div>
+        </div>
+
+        <!-- Tab Content: Review -->
+        <div id="content-review" class="tab-content hidden flex-grow">
+            <div class="card p-6">
+                <h3 class="race-font text-center mb-4 text-yellow-400 text-sm" data-key="datePickerTitle">PILIH TARIKH</h3>
+                <input type="date" id="datePicker" onchange="updateReviewDate()" class="w-full p-4 bg-black border-2 border-yellow-400 rounded text-xl text-center mb-6 text-white color-scheme-dark">
+                
+                <div id="dateResult" class="hidden text-center p-4 bg-gray-900 rounded border-l-4 border-red-500">
+                    <p class="text-[10px] text-gray-400 mb-1" data-key="mandarinResult">Sebutan Mandarin:</p>
+                    <p id="resPinyin" class="text-sm text-blue-400 font-bold mb-1"></p>
+                    <p id="resHanzi" class="text-2xl font-bold text-white mb-4"></p>
+                    <button id="resSpeak" class="btn-race px-6 py-2 rounded-full w-full text-xs">🔊 DENGAR SEBUTAN</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Content: Game -->
+        <div id="content-game" class="tab-content hidden flex-grow">
+            <div id="game-start-screen" class="text-center py-10">
+                <div class="text-6xl mb-6">🏁</div>
+                <button onclick="startGame()" class="btn-race px-10 py-4 text-xl" data-key="startRace">MULA PERLUMBAAN!</button>
+            </div>
+
+            <div id="game-play" class="hidden">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="text-sm race-font text-yellow-400" id="game-score">Skor: 0</div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px]" data-key="showPinyin">Pinyin:</span>
+                        <input type="checkbox" id="pinyinToggle" checked onchange="renderGameOptions()">
+                    </div>
+                </div>
+
+                <div class="card p-6 text-center mb-6 relative border-yellow-500">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-red-600 px-3 py-1 text-[10px] rounded-full uppercase" data-key="targetDate">Sasaran</div>
+                    <h2 id="questionText" class="text-2xl font-bold bangers tracking-widest text-white mt-2">-- / -- / ----</h2>
+                </div>
+
+                <div id="game-options" class="grid grid-cols-1 gap-3"></div>
+
+                <div class="mt-8 h-2 bg-gray-800 rounded-full overflow-hidden">
+                    <div id="game-timer" class="h-full bg-yellow-400 w-full"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay for Feedback -->
+    <div id="feedback" class="fixed inset-0 flex items-center justify-center bg-black/80 hidden z-50">
+        <div class="text-center">
+            <div id="feedbackIcon" class="text-8xl mb-4"></div>
+            <p id="feedbackText" class="bangers text-4xl"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- APP DATA ---
+    let currentLang = 'bm';
+    let userAvatar = '🏎️';
+    let userName = 'Racer One';
+    let score = 0;
+    let gameTimer = null;
+    let currentQuestion = null;
+
+    const translations = {
+        bm: {
+            welcome: "SELAMAT DATANG, RACER!",
+            chooseAvatar: "Pilih Avatar:",
+            start: "MULA",
+            skip: "LANGKAU",
+            tabLearn: "BELAJAR",
+            tabReview: "ULANGKAJI",
+            tabGame: "PERMAINAN",
+            yearDesc: "Tahun",
+            monthDesc: "Bulan",
+            dayDesc: "Hari",
+            structureTitle: "SUSUNAN TARIKH MANDARIN",
+            big: "BESAR",
+            medium: "SEDERHANA",
+            small: "KECIL",
+            formulaLabel: "Rumus:",
+            exampleTitle: "CONTOH:",
+            todayIs: "Tarikh Hari Ini:",
+            datePickerTitle: "PILIH TARIKH",
+            mandarinResult: "Sebutan Mandarin:",
+            startRace: "MULA PERLUMBAAN!",
+            showPinyin: "Pinyin",
+            targetDate: "Sasaran",
+            wrong: "SALAH!",
+            correct: "TERBAIK!",
+        },
+        en: {
+            welcome: "WELCOME, RACER!",
+            chooseAvatar: "Choose Avatar:",
+            start: "START",
+            skip: "SKIP",
+            tabLearn: "LEARN",
+            tabReview: "REVIEW",
+            tabGame: "GAME",
+            yearDesc: "Year",
+            monthDesc: "Month",
+            dayDesc: "Day",
+            structureTitle: "MANDARIN DATE STRUCTURE",
+            big: "BIG",
+            medium: "MEDIUM",
+            small: "SMALL",
+            formulaLabel: "Formula:",
+            exampleTitle: "EXAMPLE:",
+            todayIs: "Today's Date:",
+            datePickerTitle: "PICK A DATE",
+            mandarinResult: "Mandarin Pronunciation:",
+            startRace: "START RACE!",
+            showPinyin: "Pinyin",
+            targetDate: "Target",
+            wrong: "WRONG!",
+            correct: "AWESOME!",
+        }
+    };
+
+    const avatars = ['🏎️', '🏎', '🚙', '🚓', '🚒', '🚀', '🛸', '🏍️'];
+
+    function init() {
+        const list = document.getElementById('avatarList');
+        avatars.forEach(av => {
+            const btn = document.createElement('button');
+            btn.className = "text-2xl p-2 rounded hover:bg-gray-700 border-2 border-transparent focus:border-red-500 transition-all";
+            btn.innerHTML = av;
+            btn.onclick = () => {
+                userAvatar = av;
+                document.querySelectorAll('#avatarList button').forEach(b => b.classList.remove('bg-gray-700', 'border-red-500'));
+                btn.classList.add('bg-gray-700', 'border-red-500');
+            };
+            list.appendChild(btn);
+        });
+        updateUI();
+        
+        // Update today's example in Learn Tab
+        const now = new Date();
+        document.getElementById('example-real').innerText = `${now.getFullYear()}年 ${now.getMonth()+1}月 ${now.getDate()}日`;
+    }
+
+    function toggleLang() {
+        currentLang = currentLang === 'bm' ? 'en' : 'bm';
+        updateUI();
+    }
+
+    function updateUI() {
+        document.querySelectorAll('[data-key]').forEach(el => {
+            const key = el.getAttribute('data-key');
+            el.innerText = translations[currentLang][key];
+        });
+        document.getElementById('langBtnText').innerText = currentLang === 'bm' ? 'EN | BM' : 'BM | EN';
+    }
+
+    function startApp(useDetails) {
+        if (useDetails) {
+            const inputName = document.getElementById('userName').value;
+            if (inputName) userName = inputName;
+        }
+        document.getElementById('page-setup').classList.add('hidden');
+        document.getElementById('main-interface').classList.remove('hidden');
+        document.getElementById('displayName').innerText = userName;
+        document.getElementById('userAvatarDisplay').innerText = userAvatar;
+        switchTab('learn');
+    }
+
+    function switchTab(tabId) {
+        if (tabId !== 'game') clearInterval(gameTimer);
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('tab-active'));
+        document.getElementById('content-' + tabId).classList.remove('hidden');
+        document.getElementById('tab-' + tabId).classList.add('tab-active');
+    }
+
+    function speak(text) {
+        const msg = new SpeechSynthesisUtterance();
+        msg.text = text;
+        msg.lang = 'zh-CN';
+        window.speechSynthesis.speak(msg);
+    }
+
+    function speakToday() {
+        const text = document.getElementById('example-real').innerText;
+        speak(text);
+    }
+
+    // --- LOGIC REVIEW ---
+    function updateReviewDate() {
+        const dateVal = document.getElementById('datePicker').value;
+        if (!dateVal) return;
+        const dO = new Date(dateVal);
+        const y = dO.getFullYear(), m = dO.getMonth()+1, d = dO.getDate();
+        const hanzi = `${y}年 ${m}月 ${d}日`;
+        const pinyin = `${y} nián ${m} yuè ${d} rì`;
+        document.getElementById('dateResult').classList.remove('hidden');
+        document.getElementById('resHanzi').innerText = hanzi;
+        document.getElementById('resPinyin').innerText = pinyin;
+        document.getElementById('resSpeak').onclick = () => speak(hanzi);
+    }
+
+    // --- LOGIC GAME ---
+    function startGame() {
+        score = 0;
+        document.getElementById('game-score').innerText = `Skor: ${score}`;
+        document.getElementById('game-start-screen').classList.add('hidden');
+        document.getElementById('game-play').classList.remove('hidden');
+        nextQuestion();
+    }
+
+    function nextQuestion() {
+        const y = 2026, m = Math.floor(Math.random()*12)+1, d = Math.floor(Math.random()*28)+1;
+        currentQuestion = {
+            h: `${y}年${m}月${d}日`,
+            p: `${y} nián ${m} yuè ${d} rì`,
+            q: `${d}/${m}/${y}`
+        };
+        document.getElementById('questionText').innerText = currentQuestion.q;
+        renderGameOptions();
+        startTimer();
+    }
+
+    function renderGameOptions() {
+        const opt = document.getElementById('game-options');
+        opt.innerHTML = '';
+        const showP = document.getElementById('pinyinToggle').checked;
+        let choices = [currentQuestion];
+        while(choices.length < 3) {
+            let wm = Math.floor(Math.random()*12)+1, wd = Math.floor(Math.random()*28)+1;
+            let w = { h: `2026年${wm}月${wd}日`, p: `2026 nián ${wm} yuè ${wd} rì` };
+            if(!choices.find(x => x.h === w.h)) choices.push(w);
+        }
+        choices.sort(() => Math.random()-0.5).forEach(c => {
+            const b = document.createElement('button');
+            b.className = "card p-3 text-center hover:bg-gray-800 border-blue-500/50";
+            b.innerHTML = `<div class='text-lg font-bold'>${c.h}</div>${showP ? `<div class='text-[10px] text-blue-400'>${c.p}</div>`:''}`;
+            b.onclick = () => checkAns(c.h === currentQuestion.h);
+            opt.appendChild(b);
+        });
+    }
+
+    function startTimer() {
+        clearInterval(gameTimer);
+        let t = 100;
+        gameTimer = setInterval(() => {
+            t -= 1.5;
+            document.getElementById('game-timer').style.width = t + '%';
+            if(t <= 0) { clearInterval(gameTimer); checkAns(false); }
+        }, 100);
+    }
+
+    function checkAns(ok) {
+        clearInterval(gameTimer);
+        if(ok) { score += 10; document.getElementById('game-score').innerText = `Skor: ${score}`; }
+        showFeedback(ok);
+        document.getElementById('progress-bar').style.width = Math.min(score, 100) + '%';
+        setTimeout(nextQuestion, 1200);
+    }
+
+    function showFeedback(ok) {
+        const o = document.getElementById('feedback'), i = document.getElementById('feedbackIcon'), t = document.getElementById('feedbackText');
+        o.classList.remove('hidden');
+        i.innerText = ok ? '🏎️💨' : '🛑';
+        t.innerText = ok ? translations[currentLang].correct : translations[currentLang].wrong;
+        t.style.color = ok ? '#ffb703' : '#e63946';
+        setTimeout(() => o.classList.add('hidden'), 1000);
+    }
+
+    window.onload = init;
+</script>
+</body>
+</html>
+
